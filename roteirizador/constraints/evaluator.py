@@ -29,25 +29,15 @@ class ConstraintEvaluator:
         return all(constraint.is_feasible(solution, instance) for constraint in self.constraints)
 
     def priority_penalty(self, solution: Solution, instance: Instance) -> float:
-        if instance.time_matrix is None:
-            raise ValueError("Instance time_matrix is not initialized.")
-
         penalty = 0.0
         for route in solution.routes:
-            current_time = 0.0
-            previous = route.depot_index
             for stop in route.stops:
                 if stop.node_index < instance.num_depots:
-                    previous = stop.node_index
                     continue
                 farm = instance.farm_by_node_index(stop.node_index)
-                travel_time = float(instance.time_matrix[previous, stop.node_index])
-                arrival_time = current_time + travel_time
-                service_start = max(arrival_time, farm.time_window_start)
                 if farm.priority == Priority.CRITICAL:
+                    service_start = max(stop.arrival_time, farm.time_window_start)
                     penalty += self.critical_priority_weight * max(0.0, service_start - farm.time_window_end)
-                current_time = service_start + farm.service_time
-                previous = stop.node_index
         return penalty
 
     def objective(self, solution: Solution, instance: Instance) -> float:

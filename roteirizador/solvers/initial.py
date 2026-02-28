@@ -159,7 +159,6 @@ def greedy_construction(
     unserved: set[int] = set(ordered_farm_nodes)
 
     routes: list[Route] = []
-    used_vehicle_indices: set[int] = set()
 
     for farm_node_index in ordered_farm_nodes:
         if farm_node_index not in unserved:
@@ -197,12 +196,13 @@ def greedy_construction(
             continue
 
         nearest_depot = _nearest_depot_for_farm(instance, farm_node_index)
-        available_vehicle_indices = sorted(
-            [index for index in range(len(instance.vehicles)) if index not in used_vehicle_indices],
+        # Any vehicle type can open a new route — vehicles make multiple trips.
+        all_vehicle_indices = sorted(
+            range(len(instance.vehicles)),
             key=lambda idx: _vehicle_sort_key(instance, idx),
         )
         best_new_route: tuple[int, list[RouteStop], float, float, float, float] | None = None
-        for vehicle_index in available_vehicle_indices:
+        for vehicle_index in all_vehicle_indices:
             ok, stops, distance, total_time, load, cost = _evaluate_sequence(
                 instance=instance,
                 vehicle_index=vehicle_index,
@@ -221,7 +221,6 @@ def greedy_construction(
         route = Route(vehicle=instance.vehicles[vehicle_index], depot_index=nearest_depot)
         _apply_route_metrics(route, stops, distance, total_time, load, cost)
         routes.append(route)
-        used_vehicle_indices.add(vehicle_index)
         unserved.remove(farm_node_index)
 
     solution = Solution(instance=instance, routes=routes)

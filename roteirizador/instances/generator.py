@@ -123,9 +123,9 @@ def generate_instance(config: GeneratorConfig | None = None) -> Instance:
 
         grain = grain_types[int(rng.integers(len(grain_types)))]
         if grain == GrainType.SOYBEAN:
-            demand = float(rng.uniform(50, 300))
+            demand = float(rng.uniform(5, 35))
         else:
-            demand = float(rng.uniform(30, 200))
+            demand = float(rng.uniform(3, 25))
 
         # Time windows: spread across planning horizon
         tw_start = float(rng.uniform(0, cfg.planning_horizon_hours * 0.7))
